@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "./auth";
@@ -10,6 +10,9 @@ import { db } from "./db";
 import { UploadError, readImage, readPdf, removeFile, saveFile } from "./files";
 
 export type FormResult = { error?: string; ok?: string } | undefined;
+
+/** Remakes the public pages, and refreshes the dashboard page being used. */
+const updateSite = () => revalidatePath("/", "layout");
 
 const text = (max: number) => z.string().trim().max(max).transform((value) => value.replace(/\r\n/g, "\n"));
 const link = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)]);
@@ -84,6 +87,7 @@ export async function saveProject(projectId: number | null, form: FormData): Pro
     return undefined;
   });
   if (result) return result;
+  updateSite();
   redirect("/admin/projects?done=saved");
 }
 
@@ -97,13 +101,13 @@ export async function moveProject(projectId: number, by: -1 | 1) {
     [ids[from], ids[to]] = [ids[to], ids[from]];
     for (const [position, rowId] of ids.entries()) await tx.project.update({ where: { id: rowId }, data: { position } });
   });
-  refresh();
+  updateSite();
 }
 
 export async function setProjectVisible(projectId: number, visible: boolean) {
   await requireAdmin();
   await db().project.update({ where: { id: id.parse(projectId) }, data: { visible: visible === true } });
-  refresh();
+  updateSite();
 }
 
 export async function deleteProject(projectId: number) {
@@ -112,6 +116,7 @@ export async function deleteProject(projectId: number) {
     const project = await tx.project.delete({ where: { id: id.parse(projectId) } });
     await removeFile(tx, project.imageUrl);
   });
+  updateSite();
   redirect("/admin/projects?done=deleted");
 }
 
@@ -152,8 +157,8 @@ export async function saveAbout(form: FormData): Promise<FormResult> {
       }
       await tx.settings.update({ where: { id: 1 }, data });
     });
-    refresh();
-    return { ok: "حُفظت النبذة." };
+    updateSite();
+    return { ok: "حُفظت النبذة. قد يستغرق ظهور التعديل في الموقع دقيقة." };
   });
 }
 
@@ -169,13 +174,13 @@ export async function addSkill(form: FormData): Promise<FormResult> {
   if (await db().skill.findFirst({ where: { group, nameAr } })) return { error: "هذه المهارة موجودة في القائمة." };
   const last = await db().skill.aggregate({ _max: { position: true } });
   await db().skill.create({ data: { ...parsed.data, position: (last._max.position ?? -1) + 1 } });
-  refresh();
+  updateSite();
 }
 
 export async function deleteSkill(skillId: number) {
   await requireAdmin();
   await db().skill.deleteMany({ where: { id: id.parse(skillId) } });
-  refresh();
+  updateSite();
 }
 
 // CV
@@ -191,7 +196,7 @@ export async function saveCv(form: FormData): Promise<FormResult> {
       await tx.settings.update({ where: { id: 1 }, data: { cvFileId: await saveFile(tx, pdf) } });
       if (cvFileId) await tx.storedFile.deleteMany({ where: { id: cvFileId } });
     });
-    refresh();
+    updateSite();
     return { ok: "رُفعت السيرة الذاتية." };
   });
 }
@@ -200,13 +205,13 @@ export async function deleteCv() {
   await requireAdmin();
   const { cvFileId } = await db().settings.findUniqueOrThrow({ where: { id: 1 } });
   if (cvFileId) await db().storedFile.deleteMany({ where: { id: cvFileId } });
-  refresh();
+  updateSite();
 }
 
 export async function setShowCv(show: boolean) {
   await requireAdmin();
   await db().settings.update({ where: { id: 1 }, data: { showCv: show === true } });
-  refresh();
+  updateSite();
 }
 
 // Messages

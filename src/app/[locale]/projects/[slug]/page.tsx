@@ -1,25 +1,33 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icon";
-import { Link } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getProjects } from "@/lib/content";
-import { alternates } from "@/lib/metadata";
+import { pageMetadata } from "@/lib/metadata";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const project = (await getProjects(locale)).find((p) => p.slug === slug);
   if (!project) return {};
-  return {
-    title: project.name,
+  setRequestLocale(locale);
+  const t = await getTranslations("site");
+  return pageMetadata({
+    locale,
+    href: `/projects/${slug}`,
+    title: `${project.name} | ${t("name")}`,
     description: project.desc,
-    alternates: alternates(locale, `/projects/${slug}`),
-    openGraph: { title: project.name, description: project.desc, images: project.imageUrl ? [project.imageUrl] : [] },
-  };
+    image: project.imageUrl || undefined,
+  });
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -37,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-[1160px] px-6 pt-6 pb-[104px]">
-      <Link href="/#projects" className="inline-flex min-h-11 items-center gap-2.5 text-muted hover:text-accent">
+      <Link href={getPathname({ locale, href: "/#projects" })} className="inline-flex min-h-11 items-center gap-2.5 text-muted hover:text-accent">
         <Icon name="back" size={18} className="rtl:-scale-x-100" />
         {t("all")}
       </Link>
@@ -57,7 +65,7 @@ export default async function ProjectPage({ params }: Props) {
       </div>
       {project.imageUrl && (
         <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] border border-accent bg-card shadow-[0_0_80px_-24px_var(--glow)]">
-          <Image src={project.imageUrl} alt={t("shot", { name: project.name })} fill preload sizes="(max-width: 1160px) 100vw, 1112px" className="object-cover object-top" />
+          <Image src={project.imageUrl} alt={t("shot", { name: project.name })} fill preload fetchPriority="high" sizes="(max-width: 1160px) 100vw, 1112px" className="object-cover object-top" />
         </div>
       )}
       <div className="mt-12 flex flex-wrap items-start gap-7">
@@ -79,7 +87,7 @@ export default async function ProjectPage({ params }: Props) {
         )}
       </div>
       {next !== project && (
-        <Link href={`/projects/${next.slug}`} className="mt-14 inline-flex flex-col gap-1 hover:text-accent">
+        <Link href={getPathname({ locale, href: `/projects/${next.slug}` })} className="mt-14 inline-flex flex-col gap-1 hover:text-accent">
           <span className="text-base text-muted">{t("next")}</span>
           <span className="font-display text-[28px] leading-[1.8] font-semibold">{next.name}</span>
         </Link>

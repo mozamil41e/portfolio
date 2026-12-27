@@ -3,7 +3,7 @@
     "name": "Muzamil Alfatih", "first": "Muzamil", "last": "Alfatih", "hi": "Hello, I’m",
     "navLabel": "Site sections", "projects": "Projects", "about": "About me", "skills": "Skills", "contact": "Contact",
     "see": "See the projects", "cv": "Download CV",
-    "dark": "Switch to dark mode", "light": "Switch to light mode"
+    "theme": "Switch between dark and light mode"
   },
   "about": { "education": "Education", "location": "Location", "languages": "Languages" },
   "skills": { "backend": "Backend", "databases": "Databases", "frontend": "Frontend", "tools": "Tools and practices" },

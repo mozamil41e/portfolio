@@ -1,23 +1,35 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useLayoutEffect } from "react";
 import { Icon } from "./icon";
-import { type Theme, useTheme } from "./use-theme";
+import { applyTheme } from "./use-theme";
 
 const round = "flex h-11 items-center justify-center rounded-full border border-line bg-card hover:border-accent";
 
-export function HeaderControls({ initialTheme }: { initialTheme: Theme }) {
-  const t = useTranslations("site");
-  const other = useLocale() === "ar" ? "en" : "ar";
-  const { theme, toggle } = useTheme(initialTheme);
+export function HeaderControls({ locale, themeLabel }: { locale: "ar" | "en"; themeLabel: string }) {
+  const page = usePathname().replace(/^\/(ar|en)(?=\/|$)/, "");
+  const arabic = locale === "ar";
+
+  // Changing the language replaces <html>, which drops the chosen theme.
+  useLayoutEffect(() => {
+    if (/(?:^|; )theme=light/.test(document.cookie)) document.documentElement.dataset.theme = "light";
+  }, []);
+
   return (
     <div className="flex gap-2">
-      <Link href={usePathname()} locale={other} lang={other} className={`${round} px-4 text-[15px]`}>
-        {other === "en" ? "English" : "العربية"}
+      <Link href={arabic ? `/en${page}` : page || "/"} hrefLang={arabic ? "en" : "ar"} lang={arabic ? "en" : "ar"} className={`${round} px-4 text-[15px]`}>
+        {arabic ? "English" : "العربية"}
       </Link>
-      <button type="button" onClick={toggle} aria-label={theme === "dark" ? t("light") : t("dark")} className={`${round} w-11`}>
-        <Icon name={theme === "dark" ? "sun" : "moon"} />
+      <button
+        type="button"
+        onClick={() => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light")}
+        aria-label={themeLabel}
+        className={`${round} w-11`}
+      >
+        <Icon name="sun" className="light:hidden" />
+        <Icon name="moon" className="hidden light:block" />
       </button>
     </div>
   );
