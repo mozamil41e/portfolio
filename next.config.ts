@@ -12,18 +12,18 @@ const nextConfig: NextConfig = {
     // Hostinger blocks the local connections that the default strategy uses.
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
-  // Arabic pages have no prefix. This is done here and not in a proxy, because
+  // English pages have no prefix. This is done here and not in a proxy, because
   // a proxy rewrite loops when the host starts the server on 127.0.0.1.
   async redirects() {
     return [
-      { source: "/ar", destination: "/", permanent: false },
-      { source: "/ar/:path+", destination: "/:path+", permanent: false },
+      { source: "/en", destination: "/", permanent: false },
+      { source: "/en/:path+", destination: "/:path+", permanent: false },
     ];
   },
   async rewrites() {
     return [
-      { source: "/", destination: "/ar" },
-      { source: "/:path((?!(?:ar|en|admin|api|files|_next)(?:/|$)|.*\\..*).*)", destination: "/ar/:path" },
+      { source: "/", destination: "/en" },
+      { source: "/:path((?!(?:ar|en|admin|api|files|_next)(?:/|$)|.*\\..*).*)", destination: "/en/:path" },
     ];
   },
   async headers() {
