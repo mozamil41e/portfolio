@@ -4,7 +4,7 @@ import { ProjectRow } from "@/components/admin/project-row";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-const DONE: Record<string, string> = { saved: "حُفظ المشروع.", deleted: "حُذف المشروع." };
+const DONE: Record<string, string> = { saved: "حُفظ المشروع. قد يستغرق ظهور التعديل في الموقع دقيقة.", deleted: "حُذف المشروع." };
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
   await requireAdmin();

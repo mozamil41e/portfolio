@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // Hostinger sets this itself; keeping it here makes local builds match.
   output: "standalone",
   poweredByHeader: false,
+  images: { minimumCacheTTL: 60 * 60 * 24 * 31 },
   experimental: {
     // Room for one image or CV; the limits themselves are in lib/limits.ts.
     serverActions: { bodySizeLimit: "9mb" },

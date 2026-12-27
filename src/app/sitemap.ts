@@ -8,5 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = ["/", ...(await getProjects("ar")).map((p) => `/projects/${p.slug}`)];
-  return paths.flatMap((href) => routing.locales.map((locale) => ({ url: SITE_URL + getPathname({ locale, href }) })));
+  return paths.flatMap((href) => {
+    const [ar, en] = routing.locales.map((locale) => SITE_URL + getPathname({ locale, href }));
+    return [ar, en].map((url) => ({ url, alternates: { languages: { ar, en } } }));
+  });
 }

@@ -22,6 +22,10 @@
 
 عدّل `SITE_URL` إلى النطاق الجديد. لا يعمل تسجيل الدخول إذا بقي العنوان القديم.
 
+## الظهور في Google
+
+يمنع Hostinger محرك Google من العنوان المؤقت، فاربط نطاقك الخاص أولًا. بعد ذلك أضف النطاق في [Google Search Console](https://search.google.com/search-console)، وأرسل ملف `sitemap.xml` من قسم Sitemaps.
+
 ## تنبيه بالبريد عند وصول رسالة (اختياري)
 
 أضف `SMTP_HOST` و`SMTP_USER` و`SMTP_PASSWORD` من بريدك على Hostinger. تُحفظ الرسائل في اللوحة في كل الأحوال.
