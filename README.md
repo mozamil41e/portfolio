@@ -2,7 +2,7 @@
 
 A personal portfolio in Arabic and English, with a private dashboard that manages its content.
 
-- **Site:** projects with a details page each, about, skills, CV download, contact form, dark and light themes. Arabic is at `/`, English at `/en`.
+- **Site:** projects with a details page each, about, skills, CV download, contact form, dark and light themes. English is at `/`, Arabic at `/ar`.
 - **Dashboard (`/admin`):** projects and their order, images, about, skills, CV and visitor messages. One account, no sign up.
 
 Built with Next.js, TypeScript, Tailwind CSS, Prisma, MySQL, next-intl and Better Auth.

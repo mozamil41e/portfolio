@@ -19,7 +19,7 @@ export function HeaderControls({ locale, themeLabel }: { locale: "ar" | "en"; th
 
   return (
     <div className="flex gap-2">
-      <Link href={arabic ? `/en${page}` : page || "/"} hrefLang={arabic ? "en" : "ar"} lang={arabic ? "en" : "ar"} className={`${round} px-4 text-[15px]`}>
+      <Link href={arabic ? page || "/" : `/ar${page}`} hrefLang={arabic ? "en" : "ar"} lang={arabic ? "en" : "ar"} className={`${round} px-4 text-[15px]`}>
         {arabic ? "English" : "العربية"}
       </Link>
       <button

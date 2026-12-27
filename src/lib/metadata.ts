@@ -16,7 +16,7 @@ export function pageMetadata({ locale, href, title, description, image }: Page):
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: paths[locale], languages: { ...paths, "x-default": paths.ar } },
+    alternates: { canonical: paths[locale], languages: { ...paths, "x-default": paths.en } },
     openGraph: {
       type: "website",
       siteName: NAMES[locale],
