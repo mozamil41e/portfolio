@@ -1,0 +1,23 @@
+{
+  "site": {
+    "name": "Muzamil Alfatih", "first": "Muzamil", "last": "Alfatih", "hi": "Hello, I’m",
+    "navLabel": "Site sections", "projects": "Projects", "about": "About me", "skills": "Skills", "contact": "Contact",
+    "see": "See the projects", "cv": "Download CV",
+    "dark": "Switch to dark mode", "light": "Switch to light mode"
+  },
+  "about": { "education": "Education", "location": "Location", "languages": "Languages" },
+  "skills": { "backend": "Backend", "databases": "Databases", "frontend": "Frontend", "tools": "Tools and practices" },
+  "project": {
+    "all": "All projects", "what": "What the system does", "tech": "Technologies", "next": "Next project",
+    "visit": "Visit site", "code": "View code on GitHub", "shot": "Interface of {name}"
+  },
+  "contact": {
+    "title": "Let’s talk", "text": "For a role, a project or a question, write to me here or email me directly.",
+    "name": "Name", "email": "Email", "message": "Message", "send": "Send message", "sending": "Sending",
+    "sentTitle": "Your message arrived", "sentText": "Thank you. I will reply by email.", "again": "Send another message",
+    "invalid": "Check the name, email and message, then send it again.",
+    "limited": "Too many messages arrived in a short time. Try again in an hour, or email me directly.",
+    "failed": "The message was not sent. Try again, or email me directly."
+  },
+  "notFound": { "title": "Page not found", "text": "The link may have changed, or the page was removed.", "home": "Back to the home page" }
+}

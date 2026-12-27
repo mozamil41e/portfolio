@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// Always one row, with id 1. Its presence means the starting content was added.
+model Settings {
+  id          Int         @id @default(1)
+  headlineAr  String      @db.VarChar(200)
+  headlineEn  String      @db.VarChar(200)
+  /// Extra phrases typed after the headline, one per line.
+  phrasesAr   String      @db.Text
+  phrasesEn   String      @db.Text
+  introAr     String      @db.Text
+  introEn     String      @db.Text
+  /// Paragraphs separated by a line break; the first one is the lead.
+  bioAr       String      @db.Text
+  bioEn       String      @db.Text
+  educationAr String      @db.VarChar(300)
+  educationEn String      @db.VarChar(300)
+  locationAr  String      @db.VarChar(300)
+  locationEn  String      @db.VarChar(300)
+  languagesAr String      @db.VarChar(300)
+  languagesEn String      @db.VarChar(300)
+  portraitUrl String      @db.VarChar(200)
+  showCv      Boolean     @default(true)
+  cvFileId    String?     @unique
+  cvFile      StoredFile? @relation(fields: [cvFileId], references: [id], onDelete: SetNull)
+}
+
+model Project {
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique
+  position   Int
+  visible    Boolean  @default(true)
+  nameAr     String   @db.VarChar(120)
+  nameEn     String   @db.VarChar(120)
+  descAr     String   @db.Text
+  descEn     String   @db.Text
+  /// One feature per line.
+  featuresAr String   @db.Text
+  featuresEn String   @db.Text
+  /// Separated by commas.
+  tech       String   @db.VarChar(500)
+  url        String   @db.VarChar(500)
+  repoUrl    String   @db.VarChar(500)
+  imageUrl   String   @db.VarChar(200)
+  createdAt  DateTime @default(now())
+}
+
+enum SkillGroup {
+  backend
+  databases
+  frontend
+  tools
+}
+
+model Skill {
+  id       Int        @id @default(autoincrement())
+  group    SkillGroup
+  position Int
+  nameAr   String     @db.VarChar(80)
+  nameEn   String     @db.VarChar(80)
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(254)
+  text      String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Uploads live in the database because each deployment on Hostinger gets a
+/// new folder, so files written next to the app do not survive it.
+model StoredFile {
+  id        String    @id @default(uuid())
+  name      String    @db.VarChar(200)
+  mime      String    @db.VarChar(100)
+  data      Bytes     @db.MediumBlob
+  createdAt DateTime  @default(now())
+  settings  Settings?
+}
+
+// Better Auth tables
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?  @db.Text
+  userAgent String?  @db.Text
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String   @db.Text
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}

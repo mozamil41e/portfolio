@@ -1,0 +1,45 @@
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const nextConfig: NextConfig = {
+  // Hostinger sets this itself; keeping it here makes local builds match.
+  output: "standalone",
+  poweredByHeader: false,
+  experimental: {
+    // Room for one image or CV; the limits themselves are in lib/limits.ts.
+    serverActions: { bodySizeLimit: "9mb" },
+  },
+  // Arabic pages have no prefix. This is done here and not in a proxy, because
+  // a proxy rewrite loops when the host starts the server on 127.0.0.1.
+  async redirects() {
+    return [
+      { source: "/ar", destination: "/", permanent: false },
+      { source: "/ar/:path+", destination: "/:path+", permanent: false },
+    ];
+  },
+  async rewrites() {
+    return [
+      { source: "/", destination: "/ar" },
+      { source: "/:path((?!(?:ar|en|admin|api|files|_next)(?:/|$)|.*\\..*).*)", destination: "/ar/:path" },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
+};
+
+export default createNextIntlPlugin()(nextConfig);

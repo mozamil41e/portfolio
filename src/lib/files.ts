@@ -1,0 +1,40 @@
+import "server-only";
+import sharp from "sharp";
+import type { Prisma } from "@/generated/prisma/client";
+import { CV_LIMIT, IMAGE_LIMIT } from "./limits";
+
+export class UploadError extends Error {}
+
+/** Re-encodes to WebP, which also drops location and camera data. */
+export async function readImage(file: File, kind: "screenshot" | "portrait") {
+  if (file.size > IMAGE_LIMIT.bytes) throw new UploadError(IMAGE_LIMIT.error);
+  let data: Buffer;
+  try {
+    const image = sharp(Buffer.from(await file.arrayBuffer())).rotate();
+    data = await (
+      kind === "portrait"
+        ? image.resize(760, 760, { fit: "cover", position: "top" })
+        : image.resize(1600, undefined, { withoutEnlargement: true })
+    ).webp({ quality: 84 }).toBuffer();
+  } catch {
+    throw new UploadError("تعذّرت قراءة الصورة. استخدم صورة بصيغة JPG أو PNG أو WebP.");
+  }
+  return { name: `${kind}.webp`, mime: "image/webp", data: new Uint8Array(data) };
+}
+
+export async function readPdf(file: File) {
+  if (file.size > CV_LIMIT.bytes) throw new UploadError(CV_LIMIT.error);
+  const data = new Uint8Array(await file.arrayBuffer());
+  if (Buffer.from(data.subarray(0, 5)).toString() !== "%PDF-") throw new UploadError("الملف ليس بصيغة PDF.");
+  return { name: file.name.slice(-200), mime: "application/pdf", data };
+}
+
+export async function saveFile(tx: Prisma.TransactionClient, file: { name: string; mime: string; data: Uint8Array<ArrayBuffer> }) {
+  const { id } = await tx.storedFile.create({ data: file, select: { id: true } });
+  return id;
+}
+
+/** Deletes an upload by its address; the images that ship with the site stay. */
+export async function removeFile(tx: Prisma.TransactionClient, url: string) {
+  if (url.startsWith("/files/")) await tx.storedFile.deleteMany({ where: { id: url.slice("/files/".length) } });
+}
