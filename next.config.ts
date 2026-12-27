@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Room for one image or CV; the limits themselves are in lib/limits.ts.
     serverActions: { bodySizeLimit: "9mb" },
+    // Hostinger blocks the local connections that the default strategy uses.
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   // Arabic pages have no prefix. This is done here and not in a proxy, because
   // a proxy rewrite loops when the host starts the server on 127.0.0.1.
