@@ -7,16 +7,13 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "./auth";
 import { SKILL_GROUPS } from "./content";
 import { db } from "./db";
+import { id, link, requiredText, text } from "./fields";
 import { UploadError, readImage, readPdf, removeFile, saveFile } from "./files";
 
 export type FormResult = { error?: string; ok?: string } | undefined;
 
 /** Remakes the public pages, and refreshes the dashboard page being used. */
 const updateSite = () => revalidatePath("/", "layout");
-
-const text = (max: number) => z.string().trim().max(max).transform((value) => value.replace(/\r\n/g, "\n"));
-const link = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)]);
-const id = z.coerce.number().int().positive();
 
 function upload(form: FormData, name: string) {
   const file = form.get(name);
@@ -36,7 +33,7 @@ async function guardUpload(work: () => Promise<FormResult>): Promise<FormResult>
 // Projects
 
 const projectSchema = z.object({
-  nameAr: text(120).pipe(z.string().min(1)),
+  nameAr: requiredText(120),
   nameEn: text(120),
   descAr: text(1000),
   descEn: text(1000),
@@ -55,14 +52,15 @@ async function freeSlug(name: string) {
   }
 }
 
-export async function saveProject(projectId: number | null, form: FormData): Promise<FormResult> {
+export async function saveProject(editedId: number | null, form: FormData): Promise<FormResult> {
   await requireAdmin();
+  const projectId = id.nullable().parse(editedId);
   const parsed = projectSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const field = parsed.error.issues[0].path[0];
     return {
       error:
-        field === "nameAr" ? "اكتب اسم المشروع بالعربية."
+        field === "nameAr" ? "اكتب اسم المشروع بالعربية، بما لا يزيد على 120 حرفًا."
         : field === "url" || field === "repoUrl" ? "الرابط غير صحيح. يجب أن يبدأ بـ https://"
         : "أحد الحقول أطول من المسموح. اختصر النص ثم احفظ.",
     };
@@ -149,10 +147,11 @@ export async function deleteProjectImage(imageId: number) {
 
 // Clients of a project
 
-const clientSchema = z.object({ nameAr: text(120).pipe(z.string().min(1)), nameEn: text(120), addressAr: text(200), addressEn: text(200), url: link });
+const clientSchema = z.object({ nameAr: requiredText(120), nameEn: text(120), addressAr: text(200), addressEn: text(200), url: link });
 
-export async function saveClient(projectId: number, clientId: number | null, form: FormData): Promise<FormResult> {
+export async function saveClient(projectId: number, editedId: number | null, form: FormData): Promise<FormResult> {
   await requireAdmin();
+  const clientId = id.nullable().parse(editedId);
   const parsed = clientSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const field = parsed.error.issues[0].path[0];
@@ -194,7 +193,7 @@ export async function deleteClient(clientId: number) {
 // About
 
 const settingsSchema = z.object({
-  headlineAr: text(200).pipe(z.string().min(1)),
+  headlineAr: requiredText(200),
   headlineEn: text(200),
   phrasesAr: text(1000),
   phrasesEn: text(1000),
@@ -214,7 +213,7 @@ export async function saveAbout(form: FormData): Promise<FormResult> {
   await requireAdmin();
   const parsed = settingsSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
-    return { error: parsed.error.issues[0].path[0] === "headlineAr" ? "اكتب المسمى بالعربية." : "أحد الحقول أطول من المسموح. اختصر النص ثم احفظ." };
+    return { error: parsed.error.issues[0].path[0] === "headlineAr" ? "اكتب المسمى بالعربية، بما لا يزيد على 200 حرف." : "أحد الحقول أطول من المسموح. اختصر النص ثم احفظ." };
   }
   return guardUpload(async () => {
     const file = upload(form, "portrait");
@@ -235,7 +234,7 @@ export async function saveAbout(form: FormData): Promise<FormResult> {
 
 // Skills
 
-const skillSchema = z.object({ group: z.enum(SKILL_GROUPS), nameAr: text(80).pipe(z.string().min(1)), nameEn: text(80) });
+const skillSchema = z.object({ group: z.enum(SKILL_GROUPS), nameAr: requiredText(80), nameEn: text(80) });
 
 export async function addSkill(form: FormData): Promise<FormResult> {
   await requireAdmin();

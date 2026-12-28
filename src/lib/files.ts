@@ -5,12 +5,17 @@ import { CV_LIMIT, IMAGE_LIMIT } from "./limits";
 
 export class UploadError extends Error {}
 
+const IMAGE_FORMATS = ["jpeg", "png", "webp"];
+/** A small file can unpack into a picture that fills the server's memory. */
+const MAX_PIXELS = 100_000_000;
+
 /** Re-encodes to WebP, which also drops location and camera data. */
 export async function readImage(file: File, kind: "screenshot" | "portrait" | "logo") {
   if (file.size > IMAGE_LIMIT.bytes) throw new UploadError(IMAGE_LIMIT.error);
   let data: Buffer;
   try {
-    const image = sharp(Buffer.from(await file.arrayBuffer())).rotate();
+    const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: MAX_PIXELS }).rotate();
+    if (!IMAGE_FORMATS.includes((await image.metadata()).format)) throw new Error("Unsupported image format");
     data = await (
       kind === "portrait"
         ? image.resize(760, 760, { fit: "cover", position: "top" })
@@ -28,7 +33,7 @@ export async function readPdf(file: File) {
   if (file.size > CV_LIMIT.bytes) throw new UploadError(CV_LIMIT.error);
   const data = new Uint8Array(await file.arrayBuffer());
   if (Buffer.from(data.subarray(0, 5)).toString() !== "%PDF-") throw new UploadError("الملف ليس بصيغة PDF.");
-  return { name: file.name.slice(-200), mime: "application/pdf", data };
+  return { name: [...file.name].slice(-200).join(""), mime: "application/pdf", data };
 }
 
 export async function saveFile(tx: Prisma.TransactionClient, file: { name: string; mime: string; data: Uint8Array<ArrayBuffer> }) {

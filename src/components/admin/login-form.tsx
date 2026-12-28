@@ -21,7 +21,7 @@ export function LoginForm() {
     setPending(false);
     setError(
       result.error.status === 401 ? "البريد أو كلمة المرور غير صحيحة."
-      : result.error.status === 429 ? "محاولات كثيرة. انتظر خمس دقائق ثم حاول مرة أخرى."
+      : result.error.status === 429 ? "محاولات كثيرة. انتظر خمس دقائق ثم حاول مرة أخرى، وإن تكرر ذلك فحاول بعد ساعة."
       : "تعذّر تسجيل الدخول. حاول مرة أخرى.",
     );
   }
