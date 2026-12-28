@@ -33,7 +33,7 @@ export function pageMetadata({ locale, href, title, description, image }: Page):
 type PersonFacts = { headline: string; intro: string; portraitUrl: string; skills: string[] };
 
 /** Tells search engines that the site is about one person, under both spellings of the name. */
-export function profileJsonLd(locale: Locale, { headline, intro, portraitUrl, skills }: PersonFacts, github: string) {
+export function profileJsonLd(locale: Locale, { headline, intro, portraitUrl, skills }: PersonFacts, accounts: string[]) {
   const url = SITE_URL + getPathname({ locale, href: "/" });
   return {
     "@context": "https://schema.org",
@@ -50,7 +50,7 @@ export function profileJsonLd(locale: Locale, { headline, intro, portraitUrl, sk
       description: intro,
       image: SITE_URL + portraitUrl,
       url: SITE_URL,
-      sameAs: [`https://${github}`],
+      sameAs: accounts,
       knowsAbout: skills,
     },
   };

@@ -26,6 +26,8 @@ model Settings {
   locationEn  String      @db.VarChar(300)
   languagesAr String      @db.VarChar(300)
   languagesEn String      @db.VarChar(300)
+  facebookUrl String      @default("") @db.VarChar(500)
+  linkedinUrl String      @default("") @db.VarChar(500)
   portraitUrl String      @db.VarChar(200)
   showCv      Boolean     @default(true)
   cvFileId    String?     @unique

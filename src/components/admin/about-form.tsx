@@ -51,6 +51,12 @@ export function AboutForm({ settings }: { settings: Settings }) {
         {pair("location", "الموقع", 300)}
         {pair("languages", "اللغات", 300)}
       </div>
+      <h2 className="border-t border-line pt-6 text-lg font-semibold">حسابات التواصل</h2>
+      <p className="-mt-4 text-muted">تظهر في قسم التواصل. اترك الحقل فارغًا لإخفاء الحساب.</p>
+      <div className={grid}>
+        <label className="label">رابط LinkedIn<input name="linkedinUrl" type="text" inputMode="url" dir="ltr" maxLength={490} placeholder="linkedin.com/in/username" defaultValue={settings.linkedinUrl} className="field" /></label>
+        <label className="label">رابط Facebook<input name="facebookUrl" type="text" inputMode="url" dir="ltr" maxLength={490} placeholder="facebook.com/username" defaultValue={settings.facebookUrl} className="field" /></label>
+      </div>
       <Notice result={result} />
       <button type="submit" disabled={pending} className="btn min-h-[50px] self-start px-7">{pending ? "جارٍ الحفظ" : "حفظ النبذة"}</button>
     </form>

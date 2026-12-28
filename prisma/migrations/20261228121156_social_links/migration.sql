@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE `Settings` ADD COLUMN `facebookUrl` VARCHAR(500) NOT NULL DEFAULT '',
+    ADD COLUMN `linkedinUrl` VARCHAR(500) NOT NULL DEFAULT '';
+
