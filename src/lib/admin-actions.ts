@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "./auth";
 import { SKILL_GROUPS } from "./content";
 import { db } from "./db";
-import { id, link, requiredText, text } from "./fields";
+import { id, link, pageOn, requiredText, text } from "./fields";
 import { UploadError, readImage, readPdf, removeFile, saveFile } from "./files";
 
 export type FormResult = { error?: string; ok?: string } | undefined;
@@ -207,13 +207,22 @@ const settingsSchema = z.object({
   locationEn: text(300),
   languagesAr: text(300),
   languagesEn: text(300),
+  linkedinUrl: pageOn("linkedin.com", "lnkd.in"),
+  facebookUrl: pageOn("facebook.com", "fb.com", "fb.me"),
 });
 
 export async function saveAbout(form: FormData): Promise<FormResult> {
   await requireAdmin();
   const parsed = settingsSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
-    return { error: parsed.error.issues[0].path[0] === "headlineAr" ? "اكتب المسمى بالعربية، بما لا يزيد على 200 حرف." : "أحد الحقول أطول من المسموح. اختصر النص ثم احفظ." };
+    const field = parsed.error.issues[0].path[0];
+    return {
+      error:
+        field === "headlineAr" ? "اكتب المسمى بالعربية، بما لا يزيد على 200 حرف."
+        : field === "linkedinUrl" ? "رابط LinkedIn غير صحيح. انسخ رابط صفحتك من linkedin.com"
+        : field === "facebookUrl" ? "رابط Facebook غير صحيح. انسخ رابط صفحتك من facebook.com"
+        : "أحد الحقول أطول من المسموح. اختصر النص ثم احفظ.",
+    };
   }
   return guardUpload(async () => {
     const file = upload(form, "portrait");

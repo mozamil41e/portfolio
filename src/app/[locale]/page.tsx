@@ -50,7 +50,7 @@ export default async function HomePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           // Escaped, so that text from the dashboard cannot close the tag.
-          __html: JSON.stringify(profileJsonLd(locale, { ...s, skills: skills.flatMap((g) => g.items) }, GITHUB)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(profileJsonLd(locale, { ...s, skills: skills.flatMap((g) => g.items) }, [`https://${GITHUB}`, ...s.social.map((account) => account.url)])).replace(/</g, "\\u003c"),
         }}
       />
       <section className="relative">
@@ -150,6 +150,9 @@ export default async function HomePage({ params }: Props) {
             <p className="mb-2.5 max-w-[28em] text-pretty text-muted">{t("contact.text")}</p>
             <a href={`mailto:${EMAIL}`} dir="ltr" className={contactLink}><Icon name="mail" size={20} />{EMAIL}</a>
             <a href={`https://${GITHUB}`} dir="ltr" className={contactLink}><Icon name="code" size={20} />{GITHUB}</a>
+            {s.social.map(({ name, icon, url }) => (
+              <a key={name} href={url} dir="ltr" className={contactLink}><Icon name={icon} size={20} />{name}</a>
+            ))}
           </div>
           <div className="min-w-0 flex-[1.2_1_380px]"><ContactForm labels={labels} /></div>
         </div>

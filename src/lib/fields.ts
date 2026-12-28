@@ -12,5 +12,17 @@ export const text = (max: number) =>
 export const requiredText = (max: number) => text(max).pipe(z.string().regex(/[^\s\p{Cf}]/u));
 
 export const link = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)]);
+
+/** A page on the given site; "https://" may be left out. */
+export const pageOn = (...hosts: string[]) =>
+  z.string().trim()
+    .transform((value) => (value && !/^https?:\/\//i.test(value) ? `https://${value}` : value))
+    .pipe(link)
+    .refine((value) => {
+      if (!value) return true;
+      const hostname = URL.parse(value)?.hostname ?? "";
+      return hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+    });
+
 export const email = z.string().trim().pipe(z.email().max(254));
 export const id = z.coerce.number().int().positive();
