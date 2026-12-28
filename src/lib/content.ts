@@ -36,7 +36,13 @@ function localizeProject(p: Project & { images: ProjectImage[]; clients: Client[
     repoUrl: p.repoUrl,
     imageUrl: p.imageUrl,
     images: p.images.map((image) => image.url),
-    clients: p.clients.map((c) => ({ id: c.id, name: pick(locale, c.nameAr, c.nameEn), url: c.url, logoUrl: c.logoUrl })),
+    clients: p.clients.map((c) => ({
+      id: c.id,
+      name: pick(locale, c.nameAr, c.nameEn),
+      address: pick(locale, c.addressAr, c.addressEn),
+      url: c.url,
+      logoUrl: c.logoUrl,
+    })),
   };
 }
 

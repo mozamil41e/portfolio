@@ -71,6 +71,8 @@ model Client {
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   nameAr    String  @db.VarChar(120)
   nameEn    String  @db.VarChar(120)
+  addressAr String  @default("") @db.VarChar(200)
+  addressEn String  @default("") @db.VarChar(200)
   url       String  @db.VarChar(500)
   logoUrl   String  @db.VarChar(200)
 

@@ -149,13 +149,19 @@ export async function deleteProjectImage(imageId: number) {
 
 // Clients of a project
 
-const clientSchema = z.object({ nameAr: text(120).pipe(z.string().min(1)), nameEn: text(120), url: link });
+const clientSchema = z.object({ nameAr: text(120).pipe(z.string().min(1)), nameEn: text(120), addressAr: text(200), addressEn: text(200), url: link });
 
 export async function saveClient(projectId: number, clientId: number | null, form: FormData): Promise<FormResult> {
   await requireAdmin();
   const parsed = clientSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
-    return { error: parsed.error.issues[0].path[0] === "url" ? "الرابط غير صحيح. يجب أن يبدأ بـ https://" : "اكتب اسم العميل بالعربية، بما لا يزيد على 120 حرفًا." };
+    const field = parsed.error.issues[0].path[0];
+    return {
+      error:
+        field === "nameAr" ? "اكتب اسم العميل بالعربية، بما لا يزيد على 120 حرفًا."
+        : field === "url" ? "الرابط غير صحيح. يجب أن يبدأ بـ https://"
+        : "أحد الحقول أطول من المسموح. اختصر النص ثم احفظ.",
+    };
   }
   const result = await guardUpload(async () => {
     const file = upload(form, "logo");
