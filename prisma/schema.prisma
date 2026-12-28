@@ -33,23 +33,48 @@ model Settings {
 }
 
 model Project {
-  id         Int      @id @default(autoincrement())
-  slug       String   @unique
+  id         Int            @id @default(autoincrement())
+  slug       String         @unique
   position   Int
-  visible    Boolean  @default(true)
-  nameAr     String   @db.VarChar(120)
-  nameEn     String   @db.VarChar(120)
-  descAr     String   @db.Text
-  descEn     String   @db.Text
+  visible    Boolean        @default(true)
+  nameAr     String         @db.VarChar(120)
+  nameEn     String         @db.VarChar(120)
+  descAr     String         @db.Text
+  descEn     String         @db.Text
   /// One feature per line.
-  featuresAr String   @db.Text
-  featuresEn String   @db.Text
+  featuresAr String         @db.Text
+  featuresEn String         @db.Text
   /// Separated by commas.
-  tech       String   @db.VarChar(500)
-  url        String   @db.VarChar(500)
-  repoUrl    String   @db.VarChar(500)
-  imageUrl   String   @db.VarChar(200)
-  createdAt  DateTime @default(now())
+  tech       String         @db.VarChar(500)
+  url        String         @db.VarChar(500)
+  repoUrl    String         @db.VarChar(500)
+  imageUrl   String         @db.VarChar(200)
+  createdAt  DateTime       @default(now())
+  images     ProjectImage[]
+  clients    Client[]
+}
+
+/// Extra pictures, shown as a gallery under the main one.
+model ProjectImage {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String  @db.VarChar(200)
+
+  @@index([projectId])
+}
+
+/// Who a project was built for, or who uses it.
+model Client {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  nameAr    String  @db.VarChar(120)
+  nameEn    String  @db.VarChar(120)
+  url       String  @db.VarChar(500)
+  logoUrl   String  @db.VarChar(200)
+
+  @@index([projectId])
 }
 
 enum SkillGroup {

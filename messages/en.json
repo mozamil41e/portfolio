@@ -8,7 +8,8 @@
   "about": { "education": "Education", "location": "Location", "languages": "Languages" },
   "skills": { "backend": "Backend", "databases": "Databases", "frontend": "Frontend", "tools": "Tools and practices" },
   "project": {
-    "all": "All projects", "what": "What the system does", "tech": "Technologies", "next": "Next project",
+    "all": "All projects", "what": "What the system does", "tech": "Technologies", "clients": "Clients", "gallery": "Project images", "image": "{name}, image {n}",
+    "close": "Close", "previousImage": "Previous image", "nextImage": "Next image", "next": "Next project",
     "visit": "Visit site", "code": "View code on GitHub", "shot": "Interface of {name}"
   },
   "contact": {

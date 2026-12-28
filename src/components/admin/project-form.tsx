@@ -28,6 +28,7 @@ export function ProjectForm({ project: p }: { project: Project | null }) {
         <input name="visible" type="checkbox" defaultChecked={p?.visible ?? true} className="size-[22px] accent-accent" />
         إظهار المشروع في الموقع
       </label>
+      {!p && <p className="text-muted">لإضافة معرض صور وعملاء للمشروع، احفظه أولًا ثم افتحه من «تعديل».</p>}
       <Notice result={result} />
       <div className="flex flex-wrap gap-2.5">
         <button type="submit" disabled={pending} className="btn min-h-[50px] px-7">{pending ? "جارٍ الحفظ" : "حفظ المشروع"}</button>

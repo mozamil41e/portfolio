@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ClientCard } from "@/components/client-card";
+import { Gallery } from "@/components/gallery";
 import { Icon } from "@/components/icon";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -86,6 +88,23 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         )}
       </div>
+      {project.images.length > 0 && (
+        <section className="mt-14">
+          <h2 className="mb-5 font-display text-2xl leading-[1.8] font-semibold">{t("gallery")}</h2>
+          <Gallery
+            images={project.images.map((src, i) => ({ src, alt: t("image", { name: project.name, n: i + 1 }) }))}
+            labels={{ close: t("close"), previous: t("previousImage"), next: t("nextImage") }}
+          />
+        </section>
+      )}
+      {project.clients.length > 0 && (
+        <section className="panel mt-12 p-8">
+          <h2 className="mb-4 font-display text-2xl leading-[1.8] font-semibold">{t("clients")}</h2>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-3.5">
+            {project.clients.map((client) => <ClientCard key={client.id} client={client} />)}
+          </ul>
+        </section>
+      )}
       {next !== project && (
         <Link href={getPathname({ locale, href: `/projects/${next.slug}` })} className="mt-14 inline-flex flex-col gap-1 hover:text-accent">
           <span className="text-base text-muted">{t("next")}</span>

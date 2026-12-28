@@ -113,11 +113,76 @@ export async function setProjectVisible(projectId: number, visible: boolean) {
 export async function deleteProject(projectId: number) {
   await requireAdmin();
   await db().$transaction(async (tx) => {
-    const project = await tx.project.delete({ where: { id: id.parse(projectId) } });
-    await removeFile(tx, project.imageUrl);
+    const project = await tx.project.delete({ where: { id: id.parse(projectId) }, include: { images: true, clients: true } });
+    const uploads = [project.imageUrl, ...project.images.map((image) => image.url), ...project.clients.map((client) => client.logoUrl)];
+    for (const url of uploads) await removeFile(tx, url);
   });
   updateSite();
   redirect("/admin/projects?done=deleted");
+}
+
+// Gallery of a project
+
+export async function addProjectImage(projectId: number, form: FormData): Promise<FormResult> {
+  await requireAdmin();
+  const result = await guardUpload(async () => {
+    const file = upload(form, "image");
+    if (!file) return { error: "اختر صورة." };
+    const image = await readImage(file, "screenshot");
+    await db().$transaction(async (tx) => {
+      await tx.projectImage.create({ data: { projectId: id.parse(projectId), url: `/files/${await saveFile(tx, image)}` } });
+    });
+    return undefined;
+  });
+  if (!result) updateSite();
+  return result;
+}
+
+export async function deleteProjectImage(imageId: number) {
+  await requireAdmin();
+  await db().$transaction(async (tx) => {
+    const image = await tx.projectImage.delete({ where: { id: id.parse(imageId) } });
+    await removeFile(tx, image.url);
+  });
+  updateSite();
+}
+
+// Clients of a project
+
+const clientSchema = z.object({ nameAr: text(120).pipe(z.string().min(1)), nameEn: text(120), url: link });
+
+export async function saveClient(projectId: number, clientId: number | null, form: FormData): Promise<FormResult> {
+  await requireAdmin();
+  const parsed = clientSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].path[0] === "url" ? "الرابط غير صحيح. يجب أن يبدأ بـ https://" : "اكتب اسم العميل بالعربية، بما لا يزيد على 120 حرفًا." };
+  }
+  const result = await guardUpload(async () => {
+    const file = upload(form, "logo");
+    const logo = file && (await readImage(file, "logo"));
+    await db().$transaction(async (tx) => {
+      const logoUrl = logo ? `/files/${await saveFile(tx, logo)}` : undefined;
+      if (clientId) {
+        const old = await tx.client.findUniqueOrThrow({ where: { id: clientId } });
+        await tx.client.update({ where: { id: clientId }, data: { ...parsed.data, logoUrl } });
+        if (logoUrl) await removeFile(tx, old.logoUrl);
+      } else {
+        await tx.client.create({ data: { ...parsed.data, projectId: id.parse(projectId), logoUrl: logoUrl ?? "" } });
+      }
+    });
+    return undefined;
+  });
+  if (!result) updateSite();
+  return result;
+}
+
+export async function deleteClient(clientId: number) {
+  await requireAdmin();
+  await db().$transaction(async (tx) => {
+    const client = await tx.client.delete({ where: { id: id.parse(clientId) } });
+    await removeFile(tx, client.logoUrl);
+  });
+  updateSite();
 }
 
 // About
