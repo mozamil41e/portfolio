@@ -28,7 +28,10 @@ export function ClientsSection({ projectId, clients }: { projectId: number; clie
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {client.logoUrl && <img src={client.logoUrl} alt="" className="size-full bg-white object-contain p-1" />}
                   </div>
-                  <p className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{client.nameAr}</p>
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <p className="font-medium">{client.nameAr}</p>
+                    {client.addressAr && <p className="text-[15px] text-muted">{client.addressAr}</p>}
+                  </div>
                   <button type="button" onClick={() => setOpen(client.id)} aria-label={`تعديل ${client.nameAr}`} className="btn-line">تعديل</button>
                 </div>
               )}
@@ -54,7 +57,9 @@ function ClientForm({ projectId, client: c, close }: { projectId: number; client
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
         <label className="label">اسم العميل بالعربية<input name="nameAr" type="text" required maxLength={120} defaultValue={c?.nameAr} className="field" /></label>
         <label className="label">اسم العميل بالإنجليزية<input name="nameEn" type="text" dir="ltr" maxLength={120} defaultValue={c?.nameEn} className="field" /></label>
-        <label className="label">موقع العميل، اختياري<input name="url" type="url" dir="ltr" maxLength={500} defaultValue={c?.url} className="field" /></label>
+        <label className="label">العنوان بالعربية، اختياري<input name="addressAr" type="text" maxLength={200} placeholder="السعودية - حايل - المحطة" defaultValue={c?.addressAr} className="field" /></label>
+        <label className="label">العنوان بالإنجليزية، اختياري<input name="addressEn" type="text" dir="ltr" maxLength={200} placeholder="Saudi Arabia - Hail - Al Mahattah" defaultValue={c?.addressEn} className="field" /></label>
+        <label className="label">رابط موقع العميل، اختياري<input name="url" type="url" dir="ltr" maxLength={500} defaultValue={c?.url} className="field" /></label>
       </div>
       <Notice result={result} />
       <div className="flex flex-wrap gap-2.5">

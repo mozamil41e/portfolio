@@ -1,8 +1,8 @@
 import Image from "next/image";
 
-type Props = { client: { name: string; url: string; logoUrl: string } };
+type Props = { client: { name: string; address: string; url: string; logoUrl: string } };
 
-export function ClientCard({ client: { name, url, logoUrl } }: Props) {
+export function ClientCard({ client: { name, address, url, logoUrl } }: Props) {
   const content = (
     <>
       {logoUrl ? (
@@ -15,7 +15,10 @@ export function ClientCard({ client: { name, url, logoUrl } }: Props) {
           {[...name][0]}
         </span>
       )}
-      <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{name}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <span className="block font-medium">{name}</span>
+        {address && <span className="block text-[15px] text-muted">{address}</span>}
+      </span>
     </>
   );
   const frame = "flex h-full items-center gap-3.5 rounded-xl border border-line bg-bg p-3";

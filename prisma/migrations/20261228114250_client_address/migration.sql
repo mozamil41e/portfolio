@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE `Client` ADD COLUMN `addressAr` VARCHAR(200) NOT NULL DEFAULT '',
+    ADD COLUMN `addressEn` VARCHAR(200) NOT NULL DEFAULT '';
+
