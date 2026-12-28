@@ -6,7 +6,7 @@ import { CV_LIMIT, IMAGE_LIMIT } from "./limits";
 export class UploadError extends Error {}
 
 /** Re-encodes to WebP, which also drops location and camera data. */
-export async function readImage(file: File, kind: "screenshot" | "portrait") {
+export async function readImage(file: File, kind: "screenshot" | "portrait" | "logo") {
   if (file.size > IMAGE_LIMIT.bytes) throw new UploadError(IMAGE_LIMIT.error);
   let data: Buffer;
   try {
@@ -14,7 +14,9 @@ export async function readImage(file: File, kind: "screenshot" | "portrait") {
     data = await (
       kind === "portrait"
         ? image.resize(760, 760, { fit: "cover", position: "top" })
-        : image.resize(1600, undefined, { withoutEnlargement: true })
+        : kind === "logo"
+          ? image.resize(400, 400, { fit: "inside", withoutEnlargement: true })
+          : image.resize(1600, undefined, { withoutEnlargement: true })
     ).webp({ quality: 84 }).toBuffer();
   } catch {
     throw new UploadError("تعذّرت قراءة الصورة. استخدم صورة بصيغة JPG أو PNG أو WebP.");

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Project, Settings } from "@/generated/prisma/client";
+import type { Client, Project, ProjectImage, Settings } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/routing";
 import { db } from "./db";
 
@@ -25,7 +25,7 @@ export function localizeSettings(s: Settings, locale: Locale) {
   };
 }
 
-function localizeProject(p: Project, locale: Locale) {
+function localizeProject(p: Project & { images: ProjectImage[]; clients: Client[] }, locale: Locale) {
   return {
     slug: p.slug,
     name: pick(locale, p.nameAr, p.nameEn),
@@ -35,11 +35,17 @@ function localizeProject(p: Project, locale: Locale) {
     url: p.url,
     repoUrl: p.repoUrl,
     imageUrl: p.imageUrl,
+    images: p.images.map((image) => image.url),
+    clients: p.clients.map((c) => ({ id: c.id, name: pick(locale, c.nameAr, c.nameEn), url: c.url, logoUrl: c.logoUrl })),
   };
 }
 
 export const getProjects = cache(async (locale: Locale) => {
-  const rows = await db().project.findMany({ where: { visible: true }, orderBy: [{ position: "asc" }, { id: "asc" }] });
+  const rows = await db().project.findMany({
+    where: { visible: true },
+    include: { images: { orderBy: { id: "asc" } }, clients: { orderBy: { id: "asc" } } },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+  });
   return rows.map((row) => localizeProject(row, locale));
 });
 
