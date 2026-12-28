@@ -21,6 +21,10 @@ export function localizeSettings(s: Settings, locale: Locale) {
     location: pick(locale, s.locationAr, s.locationEn),
     languages: pick(locale, s.languagesAr, s.languagesEn),
     portraitUrl: s.portraitUrl,
+    social: [
+      { name: "LinkedIn", icon: "linkedin", url: s.linkedinUrl },
+      { name: "Facebook", icon: "facebook", url: s.facebookUrl },
+    ].filter((account): account is { name: string; icon: "linkedin" | "facebook"; url: string } => !!account.url),
     cvUrl: s.showCv && s.cvFileId ? `/files/${s.cvFileId}` : null,
   };
 }

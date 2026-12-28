@@ -3,6 +3,8 @@ const PATHS = {
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   download: "M12 4v11M7 11l5 5 5-5M5 20h14",
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+  linkedin: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+  facebook: "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z",
   mail: "M3 6h18v12H3zM3 7l9 7 9-7",
   back: "M19 12H5M11 6l-6 6 6 6",
   out: "M7 17L17 7M9 7h8v8",
