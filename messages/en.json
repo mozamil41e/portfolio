@@ -16,7 +16,9 @@
     "title": "Let’s talk", "text": "For a role, a project or a question, write to me here or email me directly.",
     "name": "Name", "email": "Email", "message": "Message", "send": "Send message", "sending": "Sending",
     "sentTitle": "Your message arrived", "sentText": "Thank you. I will reply by email.", "again": "Send another message",
-    "invalid": "Check the name, email and message, then send it again.",
+    "invalidName": "Enter your name, up to 120 characters.",
+    "invalidEmail": "The email address is not valid. Enter it in full, like name@example.com.",
+    "invalidText": "Write your message, up to 5000 characters.",
     "limited": "Too many messages arrived in a short time. Try again in an hour, or email me directly.",
     "failed": "The message was not sent. Try again, or email me directly."
   },

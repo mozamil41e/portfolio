@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { createTransport } from "nodemailer";
 import { z } from "zod";
 import { db } from "./db";
+import { email, requiredText } from "./fields";
 import { EMAIL, SITE_URL } from "./site";
 
 const HOUR = 60 * 60 * 1000;
@@ -12,10 +13,12 @@ const PER_VISITOR = 5;
 const PER_SITE = 40;
 
 const schema = z.object({
-  name: z.string().trim().min(1).max(120),
-  email: z.email().max(254),
-  text: z.string().trim().min(1).max(5000),
+  name: requiredText(120),
+  email,
+  text: requiredText(5000),
 });
+
+const INVALID = { name: "invalidName", email: "invalidEmail", text: "invalidText" } as const;
 
 const recent = new Map<string, number[]>();
 
@@ -28,14 +31,17 @@ function visitorIsOverLimit(ip: string) {
   return false;
 }
 
-export async function sendMessage(form: FormData): Promise<"sent" | "invalid" | "limited"> {
+export async function sendMessage(form: FormData): Promise<"sent" | "limited" | (typeof INVALID)[keyof typeof INVALID]> {
   if (form.get("website")) return "sent";
   const parsed = schema.safeParse({ name: form.get("name"), email: form.get("email"), text: form.get("text") });
-  if (!parsed.success) return "invalid";
+  if (!parsed.success) return INVALID[parsed.error.issues[0].path[0] as keyof typeof INVALID];
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  // Hostinger writes the real address in the first header and at the end of the
+  // second one; whatever comes before it there was sent by the visitor.
+  const sent = await headers();
+  const ip = sent.get("x-real-ip") || sent.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
   if (visitorIsOverLimit(ip)) return "limited";
-  // The address above can be faked, so the whole site has a limit as well.
+  // One person can have many addresses, so the whole site has a limit as well.
   if ((await db().message.count({ where: { createdAt: { gte: new Date(Date.now() - HOUR) } } })) >= PER_SITE) return "limited";
 
   await db().message.create({ data: parsed.data });
